@@ -13,20 +13,20 @@ export const mixType = defineType({
       description: 'Title of the mix',
     }),
     defineField({
-      name: 'soundCloudEmbed',
-      title: 'SoundCloud Embed Iframe',
-      type: 'text',
-      validation: (Rule: RuleType) => Rule.required(),
+      name: 'soundCloudEmbedUrl',
+      title: 'SoundCloud Embed URL',
+      type: 'url',
+      validation: (Rule) => Rule.required().uri({scheme: ['https']}),
       description:
-        'Paste the full SoundCloud embed iframe here (required). Example: <iframe ... ></iframe>',
+        'Paste the SoundCloud embed URL here (required). Example: https://w.soundcloud.com/player/?url=...',
     }),
     defineField({
-      name: 'youtubeEmbed',
-      title: 'YouTube Embed Iframe',
-      type: 'text',
-      validation: (Rule: RuleType) => Rule.required(),
+      name: 'youtubeUrl',
+      title: 'YouTube URL',
+      type: 'url',
+      validation: (Rule) => Rule.required().uri({scheme: ['https']}),
       description:
-        'Paste the full YouTube embed iframe here (required). Example: <iframe ... ></iframe>',
+        'Paste the YouTube URL here (required). Example: https://www.youtube.com/watch?v=yglxiap3qX8',
     }),
     defineField({
       name: 'releaseDate',
@@ -36,6 +36,13 @@ export const mixType = defineType({
       options: {
         dateFormat: 'YYYY-MM-DD',
       },
+    }),
+    defineField({
+      name: 'primaryGenre',
+      title: 'Primary Genre',
+      type: 'string',
+      validation: (Rule) => Rule.required().error('Primary genre is required'),
+      description: 'Main genre of the mix (e.g., Techno, House, Ambient)',
     }),
   ],
   orderings: [
