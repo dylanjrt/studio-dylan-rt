@@ -9,6 +9,7 @@ export const thoughtType = defineType({
       name: 'title',
       title: 'Title',
       type: 'string',
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'slug',
@@ -16,7 +17,74 @@ export const thoughtType = defineType({
       type: 'slug',
       options: {
         source: 'title',
+        maxLength: 96,
       },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'excerpt',
+      title: 'Excerpt',
+      type: 'text',
+      description: 'Short description for previews and SEO (recommended: 150-160 characters)',
+      validation: (Rule) => Rule.max(200),
+    }),
+    defineField({
+      name: 'featuredImage',
+      title: 'Featured Image',
+      type: 'image',
+      options: {
+        hotspot: true,
+      },
+      fields: [
+        {
+          name: 'alt',
+          type: 'string',
+          title: 'Alt Text',
+          description: 'Important for accessibility and SEO',
+        },
+        {
+          name: 'caption',
+          type: 'string',
+          title: 'Caption',
+        },
+      ],
+    }),
+    defineField({
+      name: 'published',
+      title: 'Published',
+      type: 'boolean',
+      description: 'Toggle to publish/unpublish this post',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'publishedAt',
+      title: 'Published Date',
+      type: 'datetime',
+      description: 'Date when the post was published (defaults to creation date)',
+      initialValue: () => new Date().toISOString(),
+    }),
+    defineField({
+      name: 'author',
+      title: 'Author',
+      type: 'string',
+      description: 'Author name (optional)',
+    }),
+    defineField({
+      name: 'categories',
+      title: 'Categories',
+      type: 'array',
+      of: [{type: 'string'}],
+      options: {
+        layout: 'tags',
+      },
+      description: 'Add categories to organize your posts',
+    }),
+    defineField({
+      name: 'seoDescription',
+      title: 'SEO Description',
+      type: 'text',
+      description: 'Meta description for search engines (recommended: 150-160 characters)',
+      validation: (Rule) => Rule.max(160),
     }),
     defineField({
       name: 'content',
@@ -54,24 +122,35 @@ export const thoughtType = defineType({
   preview: {
     select: {
       title: 'title',
-      blocks: 'content',
+      published: 'published',
+      publishedAt: 'publishedAt',
+      featuredImage: 'featuredImage',
     },
-    prepare(value: {title?: string; blocks?: any[]}) {
-      const {title, blocks} = value
-
-      // If there's a title, use it
-      if (title) return {title}
-
-      // Otherwise, extract text from the first block
-      const block = (blocks || []).find((block: any) => block._type === 'block')
+    prepare({title, published, publishedAt, featuredImage}) {
       return {
-        title: block
-          ? block.children
-              .filter((child: any) => child._type === 'span')
-              .map((span: any) => span.text)
-              .join('')
-          : 'No title',
+        title: title || 'Untitled',
+        subtitle: published
+          ? `Published ${publishedAt ? new Date(publishedAt).toLocaleDateString() : ''}`
+          : 'Draft',
+        media: featuredImage,
       }
     },
   },
+  orderings: [
+    {
+      title: 'Published Date, Newest',
+      name: 'publishedAtDesc',
+      by: [{field: 'publishedAt', direction: 'desc'}],
+    },
+    {
+      title: 'Published Date, Oldest',
+      name: 'publishedAtAsc',
+      by: [{field: 'publishedAt', direction: 'asc'}],
+    },
+    {
+      title: 'Created Date, Newest',
+      name: 'createdAtDesc',
+      by: [{field: '_createdAt', direction: 'desc'}],
+    },
+  ],
 })
